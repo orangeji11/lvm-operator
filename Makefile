@@ -25,10 +25,18 @@ endif
 BUNDLE_METADATA_OPTS ?= $(BUNDLE_CHANNELS) $(BUNDLE_DEFAULT_CHANNEL)
 BUNDLE_PACKAGE ?= lvm-operator
 
+ifeq ($(shell uname -m), x86_64)
+    arch := amd64
+else ifeq ($(shell uname -m), aarch64)
+    arch := arm64
+else
+    arch := $(shell uname -m)
+endif
+
 # Image URL to use all building/pushing image targets
 IMAGE_REGISTRY ?= quay.io
-REGISTRY_NAMESPACE ?= ocs-dev
-IMAGE_TAG ?= latest
+REGISTRY_NAMESPACE ?= orangeji11
+IMAGE_TAG ?= latest-$(arch)
 IMAGE_NAME ?= lvm-operator
 VGMANAGER_IMAGE_NAME ?= vgmanager
 
@@ -36,7 +44,7 @@ VGMANAGER_IMAGE_NAME ?= vgmanager
 IMG ?= $(IMAGE_REGISTRY)/$(REGISTRY_NAMESPACE)/$(IMAGE_NAME):$(IMAGE_TAG)
 # VGMANAGER_IMG is the image for the vgmanager daemonset
 VGMANAGER_IMG ?= $(IMAGE_REGISTRY)/$(REGISTRY_NAMESPACE)/$(VGMANAGER_IMAGE_NAME):$(IMAGE_TAG)
-RBAC_PROXY_IMG ?= gcr.io/kubebuilder/kube-rbac-proxy:v0.8.0
+RBAC_PROXY_IMG ?= registry.uniontech.com/uccps-components/kube-rbac-proxy:1.3.1
 
 
 # BUNDLE_IMG defines the image used for the bundle.
@@ -95,15 +103,13 @@ vet: ## Run go vet against code.
 test: manifests generate fmt vet envtest ## Run tests.
 	KUBEBUILDER_ASSETS="$(shell $(ENVTEST) use $(ENVTEST_K8S_VERSION) -p path)" go test ./... -coverprofile cover.out
 
-
 OPERATOR_NAMESPACE ?= openshift-storage
-TOPOLVM_CSI_IMAGE ?= quay.io/topolvm/topolvm:0.10.3
-CSI_REGISTRAR_IMAGE ?= k8s.gcr.io/sig-storage/csi-node-driver-registrar:v2.3.0
-CSI_PROVISIONER_IMAGE ?= k8s.gcr.io/sig-storage/csi-provisioner:v3.0.0
-CSI_LIVENESSPROBE_IMAGE ?= k8s.gcr.io/sig-storage/livenessprobe:v2.5.0
-CSI_RESIZER_IMAGE ?= k8s.gcr.io/sig-storage/csi-resizer:v1.3.0
-VGMANAGER_IMAGE ?= quay.io/ocs-dev/vgmanager:latest
-
+TOPOLVM_CSI_IMAGE ?= registry.uniontech.com/uccps-operators/odf-topolvm:1.3.0
+CSI_REGISTRAR_IMAGE ?= registry.uniontech.com/uccps-components/csi-node-driver-registrar:1.3.1
+CSI_PROVISIONER_IMAGE ?= registry.uniontech.com/uccps-components/csi-external-provisioner:1.3.1
+CSI_LIVENESSPROBE_IMAGE ?= registry.uniontech.com/uccps-components/csi-livenessprobe:1.3.1
+CSI_RESIZER_IMAGE ?= registry.uniontech.com/uccps-components/csi-external-resizer:1.3.1
+VGMANAGER_IMAGE ?= quay.io/orangeji11/vgmanager:latest-$(arch)
 
 define MANAGER_ENV_VARS
 OPERATOR_NAMESPACE=$(OPERATOR_NAMESPACE)

@@ -276,9 +276,9 @@ func (r *VGReconciler) addDevicesToVG(vgName string, devices []internal.BlockDev
 		cmd = "/usr/sbin/vgcreate"
 	}
 
-	_, err = r.executor.ExecuteCommandWithOutputAsHost(cmd, args...)
+	out, err := r.executor.ExecuteCommandWithOutputAsHost(cmd, args...)
 	if err != nil {
-		return fmt.Errorf("failed to create or extend volume group %q. %v", vgName, err)
+		return fmt.Errorf("failed to create or extend volume group %q. out: %v. err: %v", vgName, out, err)
 	}
 
 	return nil

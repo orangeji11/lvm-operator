@@ -37,8 +37,8 @@ type BlockDevice struct {
 	FSType     string        `json:"fstype"`
 	Size       string        `json:"size"`
 	Children   []BlockDevice `json:"children,omitempty"`
-	Rotational string        `json:"rota"`
-	ReadOnly   string        `json:"ro,omitempty"`
+	Rotational bool          `json:"rota"`
+	ReadOnly   bool          `json:"ro,omitempty"`
 	PathByID   string        `json:"pathByID,omitempty"`
 	Serial     string        `json:"serial,omitempty"`
 	PartLabel  string        `json:"partLabel,omitempty"`
@@ -97,11 +97,6 @@ func (b BlockDevice) IsUsableLoopDev(exec Executor) (bool, error) {
 	}
 
 	return usable, nil
-}
-
-// IsReadOnly checks is disk is read only
-func (b BlockDevice) IsReadOnly() (bool, error) {
-	return parseBitBool(b.ReadOnly)
 }
 
 // HasChildren checks if the disk has partitions

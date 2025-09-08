@@ -1,0 +1,21 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: controller-manager
+  namespace: system
+spec:
+  template:
+    spec:
+      containers:
+      - name: manager
+        env:
+        - name: TOPOLVM_CSI_IMAGE
+          value: registry.uniontech.com/uccps-operators/odf-topolvm:1.3.0
+        - name: CSI_LIVENESSPROBE_IMAGE
+          value: registry.uniontech.com/uccps-components/csi-livenessprobe:1.3.1
+        - name: CSI_PROVISIONER_IMAGE
+          value: registry.uniontech.com/uccps-components/csi-external-provisioner:1.3.1
+        - name: CSI_REGISTRAR_IMAGE
+          value: registry.uniontech.com/uccps-components/csi-node-driver-registrar:1.3.1
+        - name: CSI_RESIZER_IMAGE
+          value: registry.uniontech.com/uccps-components/csi-external-resizer:1.3.1
